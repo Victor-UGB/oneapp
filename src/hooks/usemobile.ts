@@ -1,0 +1,30 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+const MOBILE_BREAKPOINT = 768;
+
+function subscribeToMobileChange(onChange: () => void) {
+  const mediaQuery = window.matchMedia(
+    `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
+  );
+
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getIsMobileSnapshot() {
+  return window.innerWidth < MOBILE_BREAKPOINT;
+}
+
+function getIsMobileServerSnapshot() {
+  return false;
+}
+
+export function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeToMobileChange,
+    getIsMobileSnapshot,
+    getIsMobileServerSnapshot,
+  );
+}
